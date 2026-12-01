@@ -294,7 +294,159 @@ styles the landmark preset buttons and terrain note readout
 }
 
 /*
-12. leaflet map viewport area
+12. distance & elevation measurement tool
+styles the measurement readout rows and clear path button
+*/
+.measure-panel {
+    margin-top: 0.9rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.measure-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.measure-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.55rem 0.75rem;
+    background: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.measure-row span {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.measure-row strong {
+    font-family: 'Consolas', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.secondary-btn {
+    width: 100%;
+    margin-top: 0.85rem;
+    padding: 0.55rem 0.85rem;
+    background: var(--bg-main);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.secondary-btn:hover {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #e11d48;
+}
+
+.secondary-btn:active {
+    transform: translateY(1px);
+}
+
+/*
+13. coordinate search & view reset
+styles latitude/longitude inputs, validation message, and action buttons
+*/
+.coord-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+}
+
+.coord-inputs input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.55rem 0.65rem;
+    background: var(--bg-main);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-family: 'Consolas', monospace;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+}
+
+.coord-inputs input::placeholder {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.coord-inputs input:focus {
+    outline: none;
+    background: var(--bg-card);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.coord-inputs input::-webkit-outer-spin-button,
+.coord-inputs input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.coord-error:not(:empty) {
+    margin-top: 0.55rem;
+    padding: 0.45rem 0.65rem;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    border-radius: 8px;
+    color: #be123c;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    font-weight: 500;
+}
+
+.coord-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+}
+
+.primary-btn {
+    width: 100%;
+    padding: 0.6rem 0.85rem;
+    background: var(--primary);
+    color: #ffffff;
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(37, 99, 235, 0.22);
+    transition: all 0.2s ease;
+}
+
+.primary-btn:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+.primary-btn:active {
+    transform: translateY(1px);
+}
+
+.coord-actions .secondary-btn {
+    margin-top: 0;
+}
+
+/*
+14. leaflet map viewport area
 expands map to fill available space with a crosshair cursor
 */
 #map {
@@ -304,7 +456,7 @@ expands map to fill available space with a crosshair cursor
 }
 
 /*
-13. mobile media query (responsive)
+15. mobile media query (responsive)
 adjust layout for smaller screen size(stack UI vertically)
 */
 @media (max-width: 768px) {

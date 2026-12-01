@@ -13,7 +13,20 @@ const translations = {
         elevationLabel: "표고 (해발 고도)",
         loadingElevation: "표고 불러오는 중...",
         landmarksTitle: "주요 지형 랜드마크",
-        landmarkNoteLabel: "지형 특징"
+        landmarkNoteLabel: "지형 특징",
+        measureTitle: "거리 및 고도차 측정",
+        measureToggleLabel: "측정 모드 활성화",
+        clearMeasureBtn: "경로 초기화",
+        measurePrompt: "측정 모드를 켜고 지도에서 두 지점 이상을 클릭하세요.",
+        measurePointsLabel: "측정 지점 수",
+        totalDistanceLabel: "총 거리",
+        elevDiffLabel: "고도 변화 (Δ)",
+        coordSearchTitle: "좌표 검색 및 시점 초기화",
+        latInputPlaceholder: "위도 (-90 ~ 90)",
+        lngInputPlaceholder: "경도 (-180 ~ 180)",
+        goToCoordBtn: "좌표 이동",
+        resetViewBtn: "서울 중심 초기화",
+        invalidCoordMsg: "올바른 위도(-90~90)와 경도(-180~180) 값을 입력하세요."
     },
     
     en: {
@@ -27,7 +40,20 @@ const translations = {
         elevationLabel: "Elevation",
         loadingElevation: "Loading elevation...",
         landmarksTitle: "Topographic Landmarks",
-        landmarkNoteLabel: "Terrain Note"
+        landmarkNoteLabel: "Terrain Note",
+        measureTitle: "Distance & Elevation Tool",
+        measureToggleLabel: "Enable Measure Mode",
+        clearMeasureBtn: "Clear Path",
+        measurePrompt: "Turn on measure mode and click two or more points on the map.",
+        measurePointsLabel: "Points",
+        totalDistanceLabel: "Total Distance",
+        elevDiffLabel: "Elevation Δ",
+        coordSearchTitle: "Coordinate Search & Reset",
+        latInputPlaceholder: "Latitude (-90 to 90)",
+        lngInputPlaceholder: "Longitude (-180 to 180)",
+        goToCoordBtn: "Go to Coordinates",
+        resetViewBtn: "Reset to Seoul",
+        invalidCoordMsg: "Please enter a valid latitude (-90 to 90) and longitude (-180 to 180)."
     }
 
 };

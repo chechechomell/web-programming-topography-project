@@ -76,6 +76,12 @@ async function fetchElevation(lat, lng) {
 }
 
 map.on('click', async function(e) {
+
+    if (isMeasureMode) {
+        await addMeasurePoint(e.latlng);
+        return;
+    }
+
     const { lat, lng } = e.latlng;
 
     if (clickMarker) {
@@ -262,6 +268,244 @@ async function jumpToLandmark(id) {
             renderLocationInfo(lat, lng, null, false);
         }
     }
+}
+
+let isMeasureMode = false;
+let measurePoints = []; // { latlng, elevation }
+let measureMarkers = [];
+let measurePolyline = null;
+
+//turn meters into km if it's 1000m or more, otherwise keep it in rounded meters
+function formatDistanceText(meters) {
+    if (meters >= 1000) {
+        return `${(meters / 1000).toFixed(2)} km`;
+    }
+    return `${Math.round(meters)} m`;
+}
+
+//add up the distance between every pair of clicked measure points
+function calculateTotalDistance(points) {
+    let total = 0;
+    for (let i = 1; i < points.length; i++) {
+        total += points[i - 1].latlng.distanceTo(points[i].latlng);
+    }
+    return total;
+}
+
+//update the measure box with point count, total distance, and elevation change from start to end
+function renderMeasureUI() {
+    const lang = typeof currentLang !== 'undefined' ? currentLang : 'ko';
+    const dict = translations[lang];
+    const panel = document.getElementById('measurePanel');
+    if (!panel) return;
+
+    if (measurePoints.length === 0) {
+        panel.setAttribute('data-i18n', 'measurePrompt');
+        panel.innerHTML = dict.measurePrompt;
+        return;
+    }
+
+    panel.removeAttribute('data-i18n');
+    const totalMeters = calculateTotalDistance(measurePoints);
+    const firstElev = measurePoints[0].elevation;
+    const lastElev = measurePoints[measurePoints.length - 1].elevation;
+
+    let elevDiffText = lang === 'ko' ? '계산 중...' : 'Calculating...';
+    if (typeof firstElev === 'number' && typeof lastElev === 'number') {
+        const diff = Math.round(lastElev - firstElev);
+        const sign = diff > 0 ? '+' : '';
+        elevDiffText = `${sign}${diff} m (${firstElev}m → ${lastElev}m)`;
+    }
+
+    panel.innerHTML = `
+        <div class="measure-stats">
+            <div class="measure-row">
+                <span>${dict.measurePointsLabel}</span>
+                <strong>${measurePoints.length}</strong>
+            </div>
+            <div class="measure-row">
+                <span>${dict.totalDistanceLabel}</span>
+                <strong>${formatDistanceText(totalMeters)}</strong>
+            </div>
+            <div class="measure-row">
+                <span>${dict.elevDiffLabel}</span>
+                <strong>${elevDiffText}</strong>
+            </div>
+        </div>
+    `;
+}
+
+//remove old dashed line and draw a fresh line connecting all measured points (needs at least 2)
+function redrawMeasurePath() {
+    if (measurePolyline) {
+        map.removeLayer(measurePolyline);
+        measurePolyline = null;
+    }
+
+    const latlngs = measurePoints.map(pt => pt.latlng);
+    if (latlngs.length >= 2) {
+        measurePolyline = L.polyline(latlngs, {
+            color: "#e11d48",
+            weight: 3,
+            dashArray: "6, 6"
+        }).addTo(map);
+    }
+}
+
+//drop a red marker on a clicked spot, redraw the line, and fetch its elevation
+async function addMeasurePoint(latlng) {
+    const pointEntry = { latlng, elevation: null };
+    measurePoints.push(pointEntry);
+
+    const marker = L.circleMarker(latlng, {
+        radius: 6,
+        fillColor: "#e11d48",
+        color: "#ffffff",
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.95
+    }).addTo(map);
+    measureMarkers.push(marker);
+
+    redrawMeasurePath();
+    renderMeasureUI();
+
+    try {
+        const elev = await fetchElevation(latlng.lat, latlng.lng);
+        pointEntry.elevation = elev;
+    } catch (error) {
+        console.error('Measure point elevation failed:', error);
+        pointEntry.elevation = null;
+    }
+
+    renderMeasureUI();
+}
+
+//wipe all measured points, markers, and the line off the map and reset the panel
+function clearMeasurement() {
+    measurePoints = [];
+    measureMarkers.forEach(m => map.removeLayer(m));
+    measureMarkers = [];
+    if (measurePolyline) {
+        map.removeLayer(measurePolyline);
+        measurePolyline = null;
+    }
+    renderMeasureUI();
+}
+
+const toggleMeasureCheckbox = document.getElementById('toggleMeasure');
+const clearMeasureBtn = document.getElementById('clearMeasureBtn');
+
+if (toggleMeasureCheckbox) {
+    toggleMeasureCheckbox.addEventListener('change', function() {
+        isMeasureMode = this.checked;
+    });
+}
+
+if (clearMeasureBtn) {
+    clearMeasureBtn.addEventListener('click', clearMeasurement);
+}
+
+const DEFAULT_CENTER = [37.5665, 126.9780];
+const DEFAULT_ZOOM = 10;
+
+//move existing blue click marker or make a new one at lat, lng
+function placeOrMoveClickMarker(lat, lng) {
+    const latlng = [lat, lng];
+    if (clickMarker) {
+        clickMarker.setLatLng(latlng);
+    } else {
+        clickMarker = L.circleMarker(latlng, {
+            radius: 7,
+            fillColor: "#2563eb",
+            color: "#ffffff",
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.9
+        }).addTo(map);
+    }
+}
+
+//check if typed lat/lng are valid numbers in range, then fly there, drop marker, and fetch elevation
+async function jumpToCoordinates(lat, lng) {
+    const lang = typeof currentLang !== 'undefined' ? currentLang : 'ko';
+    const errorEl = document.getElementById('coordError');
+
+    if (
+        Number.isNaN(lat) || Number.isNaN(lng) ||
+        lat < -90 || lat > 90 ||
+        lng < -180 || lng > 180
+    ) {
+        if (errorEl) {
+            errorEl.innerText = translations[lang].invalidCoordMsg;
+        }
+        return;
+    }
+
+    if (errorEl) {
+        errorEl.innerText = "";
+    }
+
+    selectedLandmarkId = null;
+    if (typeof renderLandmarkUI === 'function') {
+        renderLandmarkUI();
+    }
+
+    map.flyTo([lat, lng], 13, { duration: 1.0 });
+    placeOrMoveClickMarker(lat, lng);
+
+    lastClickedData = { lat, lng, elevation: null, isLoading: true };
+    renderLocationInfo(lat, lng, null, true);
+
+    try {
+        const [elevation] = await Promise.all([
+            fetchElevation(lat, lng),
+            typeof wait === 'function' ? wait(400) : Promise.resolve()
+        ]);
+        if (lastClickedData && lastClickedData.lat === lat && lastClickedData.lng === lng) {
+            lastClickedData = { lat, lng, elevation, isLoading: false };
+            renderLocationInfo(lat, lng, elevation, false);
+        }
+    } catch (error) {
+        console.error('Coordinate search elevation lookup failed:', error);
+        if (lastClickedData && lastClickedData.lat === lat && lastClickedData.lng === lng) {
+            lastClickedData = { lat, lng, elevation: null, isLoading: false };
+            renderLocationInfo(lat, lng, null, false);
+        }
+    }
+}
+
+//clear search inputs/errors, unselect landmark, and fly map back to default seoul view
+function resetMapView() {
+    const errorEl = document.getElementById('coordError');
+    const latInput = document.getElementById('searchLat');
+    const lngInput = document.getElementById('searchLng');
+
+    if (errorEl) errorEl.innerText = "";
+    if (latInput) latInput.value = "";
+    if (lngInput) lngInput.value = "";
+
+    selectedLandmarkId = null;
+    if (typeof renderLandmarkUI === 'function') {
+        renderLandmarkUI();
+    }
+
+    map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM, { duration: 1.0 });
+}
+
+const goToCoordBtn = document.getElementById('goToCoordBtn');
+const resetViewBtn = document.getElementById('resetViewBtn');
+
+if (goToCoordBtn) {
+    goToCoordBtn.addEventListener('click', () => {
+        const latVal = parseFloat(document.getElementById('searchLat').value);
+        const lngVal = parseFloat(document.getElementById('searchLng').value);
+        jumpToCoordinates(latVal, lngVal);
+    });
+}
+
+if (resetViewBtn) {
+    resetViewBtn.addEventListener('click', resetMapView);
 }
 
 renderLandmarkUI();

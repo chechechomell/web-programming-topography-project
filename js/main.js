@@ -26,4 +26,20 @@ function setLanguage(lang) {
             lastClickedData.isLoading
         );
     }
+    
+    if (typeof renderMeasureUI === 'function') {
+        renderMeasureUI();
+    }
+
+    if (typeof renderLandmarkUI === 'function') {
+        renderLandmarkUI();
+    }
+
+    const placeholderElements = document.querySelectorAll("[data-i18n-placeholder]");
+    placeholderElements.forEach(eachElement => {
+        const placeholderKey = eachElement.getAttribute("data-i18n-placeholder");
+        if (translations[lang] && translations[lang][placeholderKey]) {
+            eachElement.placeholder = translations[lang][placeholderKey];
+        }
+    });
 }

@@ -25,6 +25,7 @@
     <div class="containers">
         <!--sidebar-->
         <aside class="sidebar">
+            
             <div class="control-card">
                 <h2 data-i18n="layerControl">지형 레이어 제어</h2>
                 <label class="toggle-row">
@@ -40,6 +41,36 @@
                 <h2 data-i18n="landmarksTitle">주요 지형 랜드마크</h2>
                 <div id="landmarkButtons" class="landmark-grid"></div>
                 <div id="landmarkSummary" class="landmark-summary"></div>
+            </div>
+
+            <div class="control-card">
+                <h2 data-i18n="measureTitle">거리 및 고도차 측정</h2>
+                <label class="toggle-row">
+                    <span data-i18n="measureToggleLabel">측정 모드 활성화</span>
+                    <div class="switch">
+                        <input type="checkbox" id="toggleMeasure">
+                        <span class="slider"></span>
+                    </div>
+                </label>
+                <div id="measurePanel" class="measure-panel" data-i18n="measurePrompt">
+                    측정 모드를 켜고 지도에서 두 지점 이상을 클릭하세요.
+                </div>
+                <button type="button" id="clearMeasureBtn" class="secondary-btn" data-i18n="clearMeasureBtn">
+                    경로 초기화
+                </button>
+            </div>
+
+            <div class="control-card">
+                <h2 data-i18n="coordSearchTitle">좌표 검색 및 시점 초기화</h2>
+                <div class="coord-inputs">
+                    <input type="number" id="searchLat" step="any" min="-90" max="90" placeholder="위도 (-90 ~ 90)" data-i18n-placeholder="latInputPlaceholder">
+                    <input type="number" id="searchLng" step="any" min="-180" max="180" placeholder="경도 (-180 ~ 180)" data-i18n-placeholder="lngInputPlaceholder">
+                </div>
+                <div id="coordError" class="coord-error"></div>
+                <div class="coord-actions">
+                    <button type="button" id="goToCoordBtn" class="primary-btn" data-i18n="goToCoordBtn">좌표 이동</button>
+                    <button type="button" id="resetViewBtn" class="secondary-btn" data-i18n="resetViewBtn">서울 중심 초기화</button>
+                </div>
             </div>
 
             <div class="control-card">
