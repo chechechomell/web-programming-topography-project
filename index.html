@@ -25,6 +25,25 @@
     <div class="containers">
         <!--sidebar-->
         <aside class="sidebar">
+
+            <div class="control-card">
+                <h2 data-i18n="accountTitle">계정</h2>
+                <div id="authLoggedOut">
+                    <div class="stack-inputs">
+                        <input type="text" id="authUsername" maxlength="20" autocomplete="username" placeholder="아이디 (영문/숫자/_ 3~20자)" data-i18n-placeholder="usernamePlaceholder">
+                        <input type="password" id="authPassword" maxlength="72" autocomplete="current-password" placeholder="비밀번호 (6자 이상)" data-i18n-placeholder="passwordPlaceholder">
+                    </div>
+                    <div class="button-row">
+                        <button type="button" id="loginBtn" class="primary-btn" data-i18n="loginBtn">로그인</button>
+                        <button type="button" id="registerBtn" class="plain-btn" data-i18n="registerBtn">회원가입</button>
+                    </div>
+                </div>
+                <div id="authLoggedIn" class="hidden">
+                    <div id="authWelcome" class="welcome-text"></div>
+                    <button type="button" id="logoutBtn" class="plain-btn full-width" data-i18n="logoutBtn">로그아웃</button>
+                </div>
+                <div id="authError" class="form-message"></div>
+            </div>
             
             <div class="control-card">
                 <h2 data-i18n="layerControl">지형 레이어 제어</h2>
@@ -52,12 +71,8 @@
                         <span class="slider"></span>
                     </div>
                 </label>
-                <div id="measurePanel" class="measure-panel" data-i18n="measurePrompt">
-                    측정 모드를 켜고 지도에서 두 지점 이상을 클릭하세요.
-                </div>
-                <button type="button" id="clearMeasureBtn" class="secondary-btn" data-i18n="clearMeasureBtn">
-                    경로 초기화
-                </button>
+                <div id="measurePanel" class="measure-panel" data-i18n="measurePrompt">측정 모드를 켜고 지도에서 두 지점 이상을 클릭하세요.</div>
+                <button type="button" id="clearMeasureBtn" class="secondary-btn" data-i18n="clearMeasureBtn">경로 초기화</button>
             </div>
 
             <div class="control-card">
@@ -70,6 +85,25 @@
                 <div class="coord-actions">
                     <button type="button" id="goToCoordBtn" class="primary-btn" data-i18n="goToCoordBtn">좌표 이동</button>
                     <button type="button" id="resetViewBtn" class="secondary-btn" data-i18n="resetViewBtn">서울 중심 초기화</button>
+                </div>
+            </div>
+
+            <div class="control-card">
+                <h2 data-i18n="savedTitle">저장한 장소 & 경로</h2>
+                <div id="savedLoginHint" class="saved-hint" data-i18n="savedLoginHint">로그인하면 장소와 측정 경로를 저장할 수 있습니다.</div>
+                <div id="savedBody" class="hidden">
+                    <div class="stack-inputs">
+                        <input type="text" id="saveName" maxlength="40" placeholder="저장 이름 (선택)" data-i18n-placeholder="saveNamePlaceholder">
+                    </div>
+                    <div class="button-row">
+                        <button type="button" id="savePlaceBtn" class="primary-btn" data-i18n="savePlaceBtn">현재 위치 저장</button>
+                        <button type="button" id="saveTripBtn" class="plain-btn" data-i18n="saveTripBtn">측정 경로 저장</button>
+                    </div>
+                    <div id="saveStatus" class="form-message"></div>
+                    <h3 class="saved-heading" data-i18n="savedPlacesHeading">저장한 장소</h3>
+                    <ul id="placeList" class="saved-list"></ul>
+                    <h3 class="saved-heading" data-i18n="savedTripsHeading">저장한 경로</h3>
+                    <ul id="tripList" class="saved-list"></ul>
                 </div>
             </div>
 
@@ -87,6 +121,7 @@
     <script src="js/map.js"></script>
     <script src="js/main.js"></script>
     <script src="js/lang.js"></script>
+    <script src="js/auth.js"></script>
 </body>
 
 </html>

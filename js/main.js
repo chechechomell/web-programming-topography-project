@@ -35,6 +35,10 @@ function setLanguage(lang) {
         renderLandmarkUI();
     }
 
+    if (typeof renderAuthUI === 'function') {
+        renderAuthUI();
+    }
+
     const placeholderElements = document.querySelectorAll("[data-i18n-placeholder]");
     placeholderElements.forEach(eachElement => {
         const placeholderKey = eachElement.getAttribute("data-i18n-placeholder");

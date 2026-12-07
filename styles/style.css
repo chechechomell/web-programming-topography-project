@@ -446,7 +446,204 @@ styles latitude/longitude inputs, validation message, and action buttons
 }
 
 /*
-14. leaflet map viewport area
+14. account auth & saved places/trips
+styles login/register/logout forms, status messages, and saved item lists
+*/
+.hidden {
+    display: none !important;
+}
+
+.stack-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.stack-inputs input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.55rem 0.65rem;
+    background: var(--bg-main);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+}
+
+.stack-inputs input::placeholder {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.stack-inputs input:focus {
+    outline: none;
+    background: var(--bg-card);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.button-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.button-row .primary-btn,
+.button-row .plain-btn {
+    margin-top: 0;
+}
+
+.plain-btn {
+    padding: 0.55rem 0.85rem;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.plain-btn:hover {
+    background: var(--bg-main);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.plain-btn:active {
+    transform: translateY(1px);
+}
+
+.full-width {
+    width: 100%;
+}
+
+.welcome-text {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 0.7rem;
+}
+
+.form-message:not(:empty) {
+    margin-top: 0.6rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    font-weight: 500;
+}
+
+.form-message.error {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+}
+
+.form-message.ok {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: var(--primary-hover);
+}
+
+.saved-hint {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.saved-heading {
+    margin-top: 0.95rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.saved-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.saved-empty {
+    padding: 0.55rem 0.65rem;
+    background: var(--bg-main);
+    border: 1px dashed var(--border-color);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.saved-list li:not(.saved-empty) {
+    display: flex;
+    align-items: stretch;
+    gap: 0.35rem;
+}
+
+.saved-item-btn {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    padding: 0.5rem 0.65rem;
+    background: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.saved-item-btn:hover {
+    background: var(--bg-card);
+    border-color: var(--primary);
+}
+
+.saved-item-btn strong {
+    width: 100%;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.saved-item-btn small {
+    font-family: 'Consolas', monospace;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.saved-del {
+    width: 30px;
+    flex-shrink: 0;
+    background: var(--bg-main);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.saved-del:hover {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #e11d48;
+}
+
+/*
+15. leaflet map viewport area
 expands map to fill available space with a crosshair cursor
 */
 #map {
@@ -456,7 +653,7 @@ expands map to fill available space with a crosshair cursor
 }
 
 /*
-15. mobile media query (responsive)
+16. mobile media query (responsive)
 adjust layout for smaller screen size(stack UI vertically)
 */
 @media (max-width: 768px) {
