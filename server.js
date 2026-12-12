@@ -1,4 +1,4 @@
-//server.js  25101198 체 아담 하리스 빈 체 모하마드 슈크리
+// server.js  25101198 체 아담 하리스 빈 체 모하마드 슈크리
 
 const express = require('express');
 const session = require('express-session');
@@ -18,7 +18,74 @@ db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 db.exec(fs.readFileSync(path.join(ROOT, 'schema.sql'), 'utf8'));
 
+const SEED_USERS = [
+    { username: 'test', password: 'admin' },
+    { username: 'admin', password: 'admin' }
+];
+
+const SEED_PLACES = [
+    { name: '북한산 백운대 (Bukhansan)', lat: 37.6584, lng: 126.9780, elevation: 836 },
+    { name: '남산 (Namsan)', lat: 37.5512, lng: 126.9882, elevation: 262 },
+    { name: '관악산 (Gwanaksan)', lat: 37.4455, lng: 126.9636, elevation: 632 },
+    { name: '아차산 (Achasan)', lat: 37.5513, lng: 127.1010, elevation: 287 },
+    { name: '여의도 한강공원 (Hangang Park)', lat: 37.5283, lng: 126.9326, elevation: 10 }
+];
+
+const SEED_TRIPS = [
+    {
+        name: '남산 → 한강 (Namsan to Hangang)',
+        points: [
+            { lat: 37.5512, lng: 126.9882, elevation: 262 },
+            { lat: 37.5400, lng: 126.9880, elevation: 90 },
+            { lat: 37.5290, lng: 126.9880, elevation: 25 }
+        ]
+    }
+];
+
+function haversineMeters(a, b) {
+    const R = 6371000;
+    const rad = d => (d * Math.PI) / 180;
+    const dLat = rad(b.lat - a.lat);
+    const dLng = rad(b.lng - a.lng);
+    const h = Math.sin(dLat / 2) ** 2 +
+        Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function seedDatabase() {
+    const findUser = db.prepare('SELECT id FROM users WHERE username = ?');
+    const addUser = db.prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)');
+    const addPlace = db.prepare('INSERT INTO saved_places (user_id, name, lat, lng, elevation) VALUES (?, ?, ?, ?, ?)');
+    const addTrip = db.prepare('INSERT INTO saved_trips (user_id, name, points_json, distance_m) VALUES (?, ?, ?, ?)');
+
+    db.exec('BEGIN');
+    try {
+        for (const u of SEED_USERS) {
+            if (findUser.get(u.username)) continue;
+            const userId = addUser.run(u.username, bcrypt.hashSync(u.password, 10)).lastInsertRowid;
+
+            SEED_PLACES.forEach(p => addPlace.run(userId, p.name, p.lat, p.lng, p.elevation));
+
+            SEED_TRIPS.forEach(trip => {
+                let total = 0;
+                for (let i = 1; i < trip.points.length; i++) {
+                    total += haversineMeters(trip.points[i - 1], trip.points[i]);
+                }
+                addTrip.run(userId, trip.name, JSON.stringify(trip.points), total);
+            });
+            console.log(`seeded default user "${u.username}"`);
+        }
+        db.exec('COMMIT');
+    } catch (err) {
+        db.exec('ROLLBACK');
+        throw err;
+    }
+}
+
+seedDatabase();
+
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '200kb' }));
 app.use(session({
     name: 'topo.sid',
@@ -28,7 +95,8 @@ app.use(session({
     cookie: {
         httpOnly: true,
         sameSite: 'lax',
-        maxAge: 1000 * 60 * 60 * 24 * 7 // 7 days
+        secure: process.env.NODE_ENV === 'production' ? 'auto' : false,
+        maxAge: 1000 * 60 * 60 * 24 * 7
     }
 }));
 
@@ -37,7 +105,7 @@ app.use('/js', express.static(path.join(ROOT, 'js')));
 app.get('/', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
 
 const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
-const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10); // keeps login timing similar for unknown users
+const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
 
 function requireAuth(req, res, next) {
     if (!req.session.userId) {
